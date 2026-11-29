@@ -9,6 +9,9 @@ All notable changes to Xlin are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- Non-shipping debug build (`debug-build.yml`, `config/debug/x86_64-debug.fragment`): KASAN, UBSAN and lockdep on top of the Xlin configuration, built and booted once in QEMU; a sanitiser report fails that job. Never packaged or released.
+
 ## [1.0.0]
 
 Xlin Kernel v1.0.0: a development kernel for QEMU + OVMF (the foundation for XlinOS). Not validated on physical hardware; not production-ready.
