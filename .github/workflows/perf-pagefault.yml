@@ -10,6 +10,9 @@ name: Page-fault investigation
 
 on:
   workflow_dispatch:
+  push:
+    # Runs once on its own pull-request branch so the result can be reviewed before merging; remove when merged.
+    branches: [perf/pagefault-investigation]
 
 permissions:
   contents: read
