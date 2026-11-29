@@ -9,7 +9,7 @@ mincore
 size
 exec
 prctl
-sigaltstack
+signal
 ptrace
 pidfd
 memfd
@@ -17,4 +17,6 @@ mqueue
 ipc
 breakpoints
 vDSO
-mm
+# Not listed on purpose: mm. Its module test needs a kernel build tree and most of its programs need the
+# run_vmtests.sh environment (hugepages, memory cgroups); its results cannot be classified in this minimal guest.
+# 'sigaltstack' is not a target in Linux 6.18; the same tests are in 'signal'.

@@ -15,6 +15,14 @@ st=$src/tools/testing/selftests
 mkdir -p "$out/obj" "$out/payload/kselftest" "$out/payload/lib" "$out/logs"
 : >"$out/not-built.txt"
 libs=$out/libs.list; : >"$libs"
+# The selftests Makefile compiles against the pinned tree's own UAPI headers in $OUT/obj/usr/include and
+# silently falls back to the host's (older) system headers when that directory is missing. That is why
+# targets using newer constants did not build (exec: AT_EXECVE_CHECK, ptrace: PTRACE_SET_SYSCALL_INFO).
+# Install the headers out of tree; the pinned source tree is not modified (checked by scripts/xlin-verify).
+if ! make -C "$src" O="$out/obj" headers >"$out/logs/headers.log" 2>&1; then
+	echo "headers: pinned UAPI headers could not be installed (see logs/headers.log); targets that need newer headers will not build" >>"$out/not-built.txt"
+	tail -n 5 "$out/logs/headers.log" | sed 's/^/    [headers] /'
+fi
 for t in "$@"; do
 	if ! make -k -C "$st" O="$out/obj" TARGETS="$t" -j"$(nproc)" >"$out/logs/build-$t.log" 2>&1; then
 		echo "$t: some programs failed to build (see logs/build-$t.log)" >>"$out/not-built.txt"
