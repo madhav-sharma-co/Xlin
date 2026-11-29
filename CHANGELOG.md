@@ -9,6 +9,9 @@ All notable changes to Xlin are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- Process documents: `docs/SECURITY-UPDATES.md` (proposed upstream-pin update, rollback and retention process), `docs/RELEASE-SIGNING.md` (offline release-key procedure) and `docs/HARDWARE-SCOPE.md` (first-laptop questionnaire). Procedures only: no key exists and no update has been made under them.
+
 ## [1.0.0]
 
 Xlin Kernel v1.0.0: a development kernel for QEMU + OVMF (the foundation for XlinOS). Not validated on physical hardware; not production-ready.
