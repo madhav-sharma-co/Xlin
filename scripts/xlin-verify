@@ -141,7 +141,18 @@ if [ "$src_ok" -eq 1 ]; then
 	fi
 
 	# 7. OFFICIAL: independent cross-check against the official repository.
-	if ls=$(timeout 90 git ls-remote "$official" "refs/tags/$tag" "refs/tags/$tag^{}" 2>&1); then
+	# A single network timeout must not skip this check (a transient kernel.org outage failed a CI run under
+	# --strict although the source was fine), so try up to 3 times like xlin-fetch does. If every attempt
+	# fails the check is still reported as SKIP, never as PASS.
+	ls_ok=0
+	for attempt in 1 2 3; do
+		if ls=$(timeout 90 git ls-remote "$official" "refs/tags/$tag" "refs/tags/$tag^{}" 2>&1); then
+			ls_ok=1
+			break
+		fi
+		[ "$attempt" -lt 3 ] && sleep $((attempt * ${XLIN_VERIFY_RETRY_DELAY:-5}))
+	done
+	if [ "$ls_ok" -eq 1 ]; then
 		o_obj=$(awk -v r="refs/tags/$tag" '$2 == r {print $1}' <<<"$ls")
 		o_com=$(awk -v r="refs/tags/$tag^{}" '$2 == r {print $1}' <<<"$ls")
 		if [ "$o_obj" = "$want_obj" ] && [ "$o_com" = "$want_commit" ]; then
