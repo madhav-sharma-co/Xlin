@@ -27,7 +27,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,8 +39,22 @@ jobs:
           SHA: ${{ inputs.commit || github.sha }}
         run: |
           set -eu
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/kernel-build.yml/runs?head_sha=$SHA&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
-          [ -n "$id" ] || { echo "no successful 'Kernel build' run exists for $SHA; tag a commit whose CI is green" >&2; exit 1; }
+          # A tag is usually pushed right after the merge, while the Kernel build for that commit (about 30
+          # minutes) is still running. Wait for it instead of failing, but never release a commit whose build
+          # finished without success.
+          url="repos/$GITHUB_REPOSITORY/actions/workflows/kernel-build.yml/runs?head_sha=$SHA&per_page=20"
+          for i in $(seq 1 70); do
+            id=$(gh api "$url" --jq '[.workflow_runs[] | select(.conclusion == "success")][0].id // empty')
+            [ -z "$id" ] || break
+            pending=$(gh api "$url" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+            if [ "$pending" -eq 0 ]; then
+              echo "no successful 'Kernel build' run exists for $SHA and none is running; tag a commit whose CI is green" >&2
+              exit 1
+            fi
+            echo "Kernel build for $SHA is still running; waiting ($i/70)"
+            sleep 60
+          done
+          [ -n "$id" ] || { echo "timed out waiting for the Kernel build of $SHA" >&2; exit 1; }
           echo "id=$id" >>"$GITHUB_OUTPUT"
           echo "Using Kernel build run $id"
       - uses: actions/download-artifact@v4
@@ -60,4 +74,11 @@ jobs:
           ls -l
           sha256sum -c ./*.tar.zst.sha256
           { cat ../docs/RELEASE-NOTES.md | sed '1,/^# /{/^# /!d}' ; echo; echo "Built by CI run ${{ steps.run.outputs.id }} for commit $SHA. The package is unsigned (no production key exists yet); verify it with the .sha256 file. Development kernel for QEMU + OVMF; not validated on physical hardware."; } >../notes.md
-          gh release create "$TAG" --target "$SHA" --title "Xlin Kernel ${TAG#v}" --notes-file ../notes.md ./*.tar.zst ./*.tar.zst.sha256
+          # The maintainer may already have created the release page for the tag. Then only add the files to it
+          # (no --clobber: an existing asset is never overwritten) and refresh its notes.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ./*.tar.zst ./*.tar.zst.sha256
+            gh release edit "$TAG" --title "Xlin Kernel ${TAG#v}" --notes-file ../notes.md
+          else
+            gh release create "$TAG" --target "$SHA" --title "Xlin Kernel ${TAG#v}" --notes-file ../notes.md ./*.tar.zst ./*.tar.zst.sha256
+          fi
