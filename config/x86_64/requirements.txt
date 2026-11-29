@@ -71,5 +71,9 @@ IKCONFIG            y   # xlin: running kernel reports its own config
 IKCONFIG_PROC       y   # xlin
 MAGIC_SYSRQ         y   # xlin
 
+# BPF tooling (docs/FEATURES.md): type information for the kernel and its modules; needs pahole at build time
+DEBUG_INFO_BTF      y   # xlin
+DEBUG_INFO_BTF_MODULES y # xlin (module BTF, on by default once BTF is on)
+
 # Must NOT be set: unjustified or experimental
 MODULE_SIG_FORCE    n   # xlin: open decision (see docs/CONFIGURATION.md)

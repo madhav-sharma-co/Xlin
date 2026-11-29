@@ -9,6 +9,9 @@ All notable changes to Xlin are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Changed
+- Enabled BTF (`DEBUG_INFO_BTF`, with toolchain-default DWARF) for BPF tooling. `pahole` (package `dwarves`) is now a build dependency; modules are installed stripped (`INSTALL_MOD_STRIP=1`) so debug info does not bloat the modules tarball. Evidence is in the pull request.
+
 ## [1.0.0]
 
 Xlin Kernel v1.0.0: a development kernel for QEMU + OVMF (the foundation for XlinOS). Not validated on physical hardware; not production-ready.

@@ -34,7 +34,7 @@ jobs:
       - name: Install the build dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential flex bison bc libelf-dev libssl-dev zstd kmod file time
+          sudo apt-get install -y --no-install-recommends build-essential flex bison bc libelf-dev libssl-dev zstd kmod file time dwarves
           gcc --version | head -n1; make --version | head -n1; nproc; free -g | sed -n 2p; df -h . | tail -n1
 
       - name: Static checks (syntax and shellcheck)

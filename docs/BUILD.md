@@ -64,7 +64,7 @@ The build script (`scripts/xlin-build`) fails unless all of these hold:
     scripts/xlin-fetch && scripts/xlin-verify --strict      # the pinned source
     scripts/xlin-build                                      # output in build/xlin-x86_64/
 
-Needs `make gcc flex bison bc zstd kmod file` and the libelf and OpenSSL development headers (Debian/Ubuntu: `build-essential flex bison bc libelf-dev libssl-dev zstd kmod file time`). Output (ignored by Git): `build/` (kernel tree), `staging/` (installed modules), `logs/` and `report/` (`build-report.md`, `build-report.env`, `bzImage`, `System.map`, `config-final`, a modules archive).
+Needs `make gcc flex bison bc zstd kmod file pahole` (pahole 1.21 or newer, from the `dwarves` package, for BTF) and the libelf and OpenSSL development headers (Debian/Ubuntu: `build-essential flex bison bc libelf-dev libssl-dev zstd kmod file time dwarves`). Output (ignored by Git): `build/` (kernel tree), `staging/` (installed modules), `logs/` and `report/` (`build-report.md`, `build-report.env`, `bzImage`, `System.map`, `config-final`, a modules archive).
 
 The "Kernel build" workflow does this on every pull request and push to `main` (timeout 120 minutes) and uploads `report/` and `logs/` as an artifact kept for 14 days.
 
