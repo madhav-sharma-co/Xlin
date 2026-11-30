@@ -37,8 +37,8 @@ An audit of what a modern general-purpose kernel provides, against what Xlin v1.
 | Secure Boot, measured boot | needs a bootloader decision |
 | `MODULE_SIG_FORCE` in the config | enforcement is applied by the launcher instead; a release decision |
 | Fuzzing (syzkaller) and KCSAN | not done. KASAN, UBSAN and lockdep now have a separate, non-shipping debug build (`.github/workflows/debug-build.yml`, `config/debug/`), boot-tested once in QEMU |
-| kselftest targets exec, sigaltstack, ptrace, mm | do not compile against the pinned headers; reported as not built |
-| Performance tuning | page-fault cost is about 2.4x Arch `linux-lts` in the baseline; cause not investigated |
+| kselftest `mm` target and 3 open results | `mm` is not gated (needs a kernel build tree and the run_vmtests.sh environment). exec, ptrace and signal now build; `exec/execveat`, `exec/non-regular` and `ptrace/vmaccess` fail and are recorded as open in `tests/kselftest/expected.txt` |
+| Transparent hugepages | not built. This is the whole page-fault gap to Arch `linux-lts` (`docs/PAGE-FAULT-INVESTIGATION.md`); enabling it is a maintainer decision |
 | Security-update process for the pin | none yet |
 | aarch64, other architectures | out of scope |
 
