@@ -78,6 +78,24 @@ jobs:
               echo "| $o | ${x:-absent} | ${a:-absent} |"
             done
           } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build a second Xlin kernel with transparent hugepages (experiment only, never shipped)
+        run: |
+          set -eu
+          sudo apt-get install -y --no-install-recommends flex bison bc libelf-dev libssl-dev kmod file
+          ./scripts/xlin-fetch
+          ./scripts/xlin-verify --strict
+          root=$PWD; src=$root/upstream/src/linux; b=$root/build/thp
+          mkdir -p "$b"
+          printf 'CONFIG_TRANSPARENT_HUGEPAGE=y\nCONFIG_TRANSPARENT_HUGEPAGE_ALWAYS=y\n' >"$b/thp.fragment"
+          make -s -C "$src" O="$b" x86_64_defconfig
+          (cd "$src" && KCONFIG_CONFIG="$b/.config" scripts/kconfig/merge_config.sh -m -O "$b" "$b/.config" \
+            "$root/config/x86_64/xlin_defconfig" "$b/thp.fragment") >"$b/merge.log" 2>&1 || { cat "$b/merge.log"; exit 1; }
+          make -s -C "$src" O="$b" olddefconfig
+          grep -E '^CONFIG_TRANSPARENT_HUGEPAGE(_ALWAYS)?=' "$b/.config"
+          grep -q '^CONFIG_TRANSPARENT_HUGEPAGE_ALWAYS=y$' "$b/.config"
+          make -C "$src" O="$b" -j"$(nproc)" KBUILD_BUILD_USER=xlin KBUILD_BUILD_HOST=xlin-thp bzImage 2>&1 | tail -n 5
+          ls -l "$b/arch/x86/boot/bzImage"
+          ./scripts/xlin-verify --strict >/dev/null
       - name: Build the benchmark and initramfs
         run: |
           set -eu
@@ -100,6 +118,9 @@ jobs:
             run mitigations_off artifact/report/bzImage "mitigations=off"
             run thp_always artifact/report/bzImage "transparent_hugepage=always"
             run thp_never artifact/report/bzImage "transparent_hugepage=never"
+            run thp_built_always build/thp/arch/x86/boot/bzImage ""
+            run thp_built_madvise build/thp/arch/x86/boot/bzImage "transparent_hugepage=madvise"
+            run thp_built_never build/thp/arch/x86/boot/bzImage "transparent_hugepage=never"
             run arch archk/vmlinuz ""
           done
       - name: Medians
