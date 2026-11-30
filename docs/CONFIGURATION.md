@@ -81,7 +81,7 @@ The kernel compiles with this configuration (see [BUILD.md](BUILD.md)). It boots
 | Decision | Current state | Why open |
 |---|---|---|
 | Enforce module signatures (`MODULE_SIG_FORCE`) | Decided for v1.0.0: signing on, config does not force it; `xlin-run` enforces via `module.sig_enforce=1` (tested) | The production signing key is the maintainer's later task |
-| BTF / `DEBUG_INFO_BTF` | Off | Needs `pahole` in the build environment; wanted for BPF tooling |
+| BTF / `DEBUG_INFO_BTF` | On (with the toolchain-default DWARF level, modules installed stripped) | Needs `pahole` 1.21+ at build time (`dwarves`). Costs build time and image size; see the numbers in the PR that enabled it |
 | Wi-Fi, Bluetooth, sound, laptop extras (touchpad, backlight, suspend) | Not configured | Outside the terminal-only baseline; cannot be tested without hardware |
 | Built-in vs module for storage and network drivers | Built in (see Arch section) | Revisit with measured image size and a QEMU/hardware boot matrix |
 | `LEGACY_VSYSCALL_NONE` | Set | Breaks very old static binaries (glibc before 2.14). Re-check once Windows-application compatibility software is chosen |

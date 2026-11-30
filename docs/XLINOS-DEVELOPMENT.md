@@ -13,7 +13,7 @@ Either download the CI artifact `xlin-release-candidate` (a `xlin-<release>.tar.
 
 ```sh
 git clone https://github.com/madhav-sharma-co/Xlin && cd Xlin
-sudo apt-get install build-essential flex bison bc libelf-dev libssl-dev zstd kmod file time \
+sudo apt-get install build-essential flex bison bc libelf-dev libssl-dev zstd kmod file time dwarves \
                      qemu-system-x86 ovmf busybox-static          # or the Arch equivalents
 ./scripts/xlin-fetch && ./scripts/xlin-verify --strict            # pinned 6.18.64 base, verified
 ./scripts/xlin-dev-key dev-key.pem                                # DEVELOPMENT signing key, never a release key
