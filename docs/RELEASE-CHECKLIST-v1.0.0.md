@@ -36,7 +36,7 @@ Status key: [x] done and evidenced, [ ] open, [H] needs physical hardware, [D] n
 - [D] Release signing key: the maintainer creates it offline later; none exists or is published
 - [x] SBOM (`SBOM.spdx.json`), SOURCE-PIN, reproducibility manifest
 - [x] Release notes (docs/RELEASE-NOTES.md)
-- [ ] Rollback: previous known-good build retained
+- [ ] Rollback: previous known-good build retained (policy proposed in `docs/SECURITY-UPDATES.md`; v1.0.0 is the first release, so there is nothing to roll back to yet)
 - [D] Tag `v1.0.0` (maintainer action; not created)
 
 ## E. Do not claim
