@@ -9,6 +9,9 @@ All notable changes to Xlin are recorded here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- Non-shipping debug build (`debug-build.yml`, `config/debug/x86_64-debug.fragment`): KASAN, UBSAN and lockdep on top of the Xlin configuration (including BTF), built and booted once in QEMU; a sanitiser report fails that job. Never packaged or released.
+
 ### Changed
 - Enabled BTF (`DEBUG_INFO_BTF`, with toolchain-default DWARF) for BPF tooling. `pahole` (package `dwarves`) is now a build dependency; modules are installed stripped (`INSTALL_MOD_STRIP=1`) so debug info does not bloat the modules tarball. Measured in CI: bzImage 12,174,336 -> 13,784,064 bytes, modules 9,729,036 -> 10,928,713 bytes, build time unchanged within noise.
 
