@@ -37,7 +37,7 @@ An audit of what a modern general-purpose kernel provides, against what Xlin v1.
 | `CONFIG_SECURITYFS`, enforced lockdown | decided off for development; revisit with Secure Boot |
 | Secure Boot, measured boot | needs a bootloader decision |
 | `MODULE_SIG_FORCE` in the config | enforcement is applied by the launcher instead; a release decision |
-| Sanitiser and fuzz builds (KASAN, KCSAN, lockdep, syzkaller) | would be a separate non-shipping debug configuration |
+| Fuzzing (syzkaller) and KCSAN | not done. KASAN, UBSAN and lockdep now have a separate, non-shipping debug build (`.github/workflows/debug-build.yml`, `config/debug/`), boot-tested once in QEMU |
 | kselftest targets exec, sigaltstack, ptrace, mm | do not compile against the pinned headers; reported as not built |
 | Performance tuning | page-fault cost is about 2.4x Arch `linux-lts` in the baseline; cause not investigated |
 | Security-update process for the pin | none yet |

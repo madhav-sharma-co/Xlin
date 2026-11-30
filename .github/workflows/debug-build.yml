@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 Axion Co.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# NON-SHIPPING sanitiser build: the pinned source with the Xlin configuration plus config/debug/x86_64-debug.fragment
+# (KASAN, UBSAN, lockdep, extra VM and list checks), booted once in QEMU + OVMF. It finds problems the normal build
+# cannot show. It is never packaged or released and gates nothing. A report from a sanitiser fails THIS job, and is
+# a finding to investigate, not something to allowlist. QEMU only; no claim about physical hardware.
+name: Debug build (sanitisers)
+
+on:
+  workflow_dispatch:
+  push:
+    # Runs once on its own pull-request branch so the result can be reviewed before merging.
+    branches: [debug/sanitizer-build-v2]
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential flex bison bc libelf-dev libssl-dev zstd kmod file qemu-system-x86 ovmf busybox-static
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          ls -l /dev/kvm || echo "no /dev/kvm: software emulation (TCG), slow with KASAN"
+      - name: Xlin Fetch and Xlin Verify (pinned source)
+        run: |
+          ./scripts/xlin-fetch
+          ./scripts/xlin-verify --strict
+      - name: Configure (upstream defconfig + Xlin fragment + debug fragment)
+        run: |
+          set -eu
+          root=$PWD
+          src=$root/upstream/src/linux
+          b=$root/build/debug
+          mkdir -p "$b"
+          make -s -C "$src" O="$b" x86_64_defconfig
+          (cd "$src" && KCONFIG_CONFIG="$b/.config" scripts/kconfig/merge_config.sh -m -O "$b" "$b/.config" \
+            "$root/config/x86_64/xlin_defconfig" "$root/config/debug/x86_64-debug.fragment") >"$b/merge.log" 2>&1 || { cat "$b/merge.log"; exit 1; }
+          make -s -C "$src" O="$b" olddefconfig
+          # every requested debug option must have survived olddefconfig; a dropped one means a missing dependency
+          missing=0
+          for o in $(sed -n 's/^\(CONFIG_[A-Z0-9_]*\)=y$/\1/p' config/debug/x86_64-debug.fragment); do
+            grep -q "^$o=y$" "$b/.config" || { echo "::error::$o was not enabled in the final configuration"; missing=1; }
+          done
+          [ "$missing" -eq 0 ]
+          grep -E '^CONFIG_(KASAN|UBSAN|PROVE_LOCKING|LOCALVERSION)=' "$b/.config"
+      - name: Build the kernel image (bzImage only; modules are not built or tested here)
+        run: |
+          set -eu
+          src=$PWD/upstream/src/linux
+          make -C "$src" O="$PWD/build/debug" -j"$(nproc)" KBUILD_BUILD_USER=xlin KBUILD_BUILD_HOST=xlin-debug bzImage 2>&1 | tail -n 40
+          ls -l build/debug/arch/x86/boot/bzImage
+          make -s -C "$src" O="$PWD/build/debug" kernelrelease | tee build/debug/kernelrelease
+      - name: The pinned source is still unmodified
+        run: ./scripts/xlin-verify --strict >/dev/null
+      - name: Build the minimal initramfs
+        run: ./scripts/xlin-initramfs --out build/debug-boot/initramfs.cpio.zst
+      - name: Boot the debug kernel in QEMU + OVMF
+        run: |
+          set -o pipefail
+          ./scripts/xlin-boot-test --kernel build/debug/arch/x86/boot/bzImage --initramfs build/debug-boot/initramfs.cpio.zst \
+            --out build/debug-boot/run --timeout 1200 2>&1 | tee build/debug-boot/boot-run.log
+      - name: Scan the serial log for sanitiser and lock-checker reports
+        if: always()
+        run: |
+          set -u
+          log=build/debug-boot/run/serial.log
+          [ -f "$log" ] || { echo "no serial log was produced" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          pat='BUG: KASAN|KASAN:|UBSAN:|WARNING: possible (circular|recursive)|WARNING: inconsistent lock state|WARNING: suspicious RCU|BUG: sleeping function|BUG: scheduling while atomic|BUG: spinlock|list_add corruption|list_del corruption|DEBUG_LOCKS_WARN_ON'
+          {
+            echo "### Debug (sanitiser) boot"
+            echo "Kernel release: $(cat build/debug/kernelrelease 2>/dev/null)"
+            if grep -n -E "$pat" "$log" >build/debug-boot/findings.txt; then
+              echo "**FINDINGS (each is a real report to investigate, not to allowlist):**"; echo '```'; head -n 60 build/debug-boot/findings.txt; echo '```'
+            else
+              echo "No KASAN, UBSAN or lockdep report in the boot log (one boot of the minimal initramfs; QEMU only)."
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          ! grep -q -E "$pat" "$log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xlin-debug-boot
+          path: |
+            build/debug-boot/run/serial.log
+            build/debug-boot/run/report.md
+            build/debug-boot/findings.txt
+            build/debug/.config
+          if-no-files-found: warn
+          retention-days: 14
