@@ -70,15 +70,20 @@ jobs:
           SHA: ${{ inputs.commit || github.sha }}
         run: |
           set -eu
-          cd dist
+          root=$PWD
+          # The artifact unpacks to dist/dist/ (package) next to some logs; do not assume where the package is,
+          # but require exactly one package checksum file.
+          sums=$(find dist -name '*.tar.zst.sha256')
+          [ -n "$sums" ] && [ "$(printf '%s\n' "$sums" | wc -l)" -eq 1 ] || { echo "expected exactly one package checksum file, found: ${sums:-none}" >&2; find dist -type f | head -n 40 >&2; exit 1; }
+          cd "$(dirname "$sums")"
           ls -l
           sha256sum -c ./*.tar.zst.sha256
-          { cat ../docs/RELEASE-NOTES.md | sed '1,/^# /{/^# /!d}' ; echo; echo "Built by CI run ${{ steps.run.outputs.id }} for commit $SHA. The package is unsigned (no production key exists yet); verify it with the .sha256 file. Development kernel for QEMU + OVMF; not validated on physical hardware."; } >../notes.md
+          { sed '1,/^# /{/^# /!d}' "$root/docs/RELEASE-NOTES.md" ; echo; echo "Built by CI run ${{ steps.run.outputs.id }} for commit $SHA. The package is unsigned (no production key exists yet); verify it with the .sha256 file. Development kernel for QEMU + OVMF; not validated on physical hardware."; } >"$root/notes.md"
           # The maintainer may already have created the release page for the tag. Then only add the files to it
           # (no --clobber: an existing asset is never overwritten) and refresh its notes.
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" ./*.tar.zst ./*.tar.zst.sha256
-            gh release edit "$TAG" --title "Xlin Kernel ${TAG#v}" --notes-file ../notes.md
+            gh release edit "$TAG" --title "Xlin Kernel ${TAG#v}" --notes-file "$root/notes.md"
           else
-            gh release create "$TAG" --target "$SHA" --title "Xlin Kernel ${TAG#v}" --notes-file ../notes.md ./*.tar.zst ./*.tar.zst.sha256
+            gh release create "$TAG" --target "$SHA" --title "Xlin Kernel ${TAG#v}" --notes-file "$root/notes.md" ./*.tar.zst ./*.tar.zst.sha256
           fi
