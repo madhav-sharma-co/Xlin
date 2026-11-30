@@ -17,7 +17,7 @@ An audit of what a modern general-purpose kernel provides, against what Xlin v1.
 | Filesystems | ext4, FAT/VFAT, tmpfs, squashfs, overlayfs, ISO 9660 built in; btrfs, XFS, exFAT, NTFS3, UDF, FUSE, virtio-fs as modules; probed (NTFS3 read-only) |
 | Networking | IPv4/IPv6, virtio-net, e1000e, r8169, tg3, igb, igc; DHCP and ICMP probed on virtual NICs only |
 | Containers | all namespaces, cgroups with BPF, user namespaces, seccomp filter, PSI |
-| BPF | `BPF_SYSCALL`, cgroup BPF, unprivileged BPF off by default |
+| BPF | `BPF_SYSCALL`, cgroup BPF, BTF type information (kernel and modules), unprivileged BPF off by default |
 | Security | Yama, Landlock, lockdown LSM (mode `none`), stack protector strong, FORTIFY, hardened usercopy, VMAP_STACK, slab hardening, init-on-alloc, kernel stack offset randomisation, strict /dev/mem, no vsyscall; probed |
 | Memory | zram (module), SMP with hotplug, NUMA-capable x86_64 defconfig; SMP and memory scenarios probed |
 | Diagnostics | `/proc/config.gz`, kallsyms, magic SysRq, dynamic debug, crash dump and vmcore; panic recovery probed |
@@ -32,7 +32,6 @@ An audit of what a modern general-purpose kernel provides, against what Xlin v1.
 | Wi-Fi, Bluetooth | needs hardware and firmware to test |
 | Sound | needs hardware (a QEMU sound card could be added) |
 | Laptop support: touchpad, backlight, suspend/hibernate, battery | physical hardware only |
-| BTF (`DEBUG_INFO_BTF`) | needs `pahole` in the build environment; wanted for BPF tooling |
 | Security LSMs beyond Yama/Landlock (AppArmor, SELinux) | XlinOS has not chosen one |
 | `CONFIG_SECURITYFS`, enforced lockdown | decided off for development; revisit with Secure Boot |
 | Secure Boot, measured boot | needs a bootloader decision |

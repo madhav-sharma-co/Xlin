@@ -70,7 +70,7 @@ version=${LOCK[source.version]}
 
 # --- 1. preflight: tools and headers -------------------------------------------------
 missing=""
-for t in make gcc flex bison bc zstd depmod file size nm od sha256sum git; do
+for t in make gcc flex bison bc zstd depmod file size nm od sha256sum git pahole; do
 	command -v "$t" >/dev/null 2>&1 || missing+=" $t"
 done
 printf '#include <openssl/opensslv.h>\n' | gcc -E -x c - >/dev/null 2>&1 || missing+=" libssl-dev(headers)"
@@ -171,7 +171,7 @@ echo "      built in $(fmt_s "$t_build"), kernel release $rel"
 # --- 6. modules ------------------------------------------------------------------------------------
 echo "[3/4] install modules into the staging directory"
 t0=$SECONDS
-make -C "$src" O="$bdir" -j"$jobs" modules_install INSTALL_MOD_PATH="$out/staging" >"$log/modules_install.log" 2>&1 ||
+make -C "$src" O="$bdir" -j"$jobs" modules_install INSTALL_MOD_STRIP=1 INSTALL_MOD_PATH="$out/staging" >"$log/modules_install.log" 2>&1 ||
 	step_fail "modules_install" "$log/modules_install.log"
 t_mod=$((SECONDS - t0))
 
