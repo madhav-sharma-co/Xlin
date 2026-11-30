@@ -1,0 +1,131 @@
+# SPDX-FileCopyrightText: 2026 Axion Co.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Investigation of the page-fault cost seen in the performance baseline (docs/RELEASE-READINESS.md section 5:
+# about 2.4x Arch linux-lts). Runs the SAME Xlin kernel (taken from the latest green Kernel build on main, nothing is
+# rebuilt) with one boot parameter changed at a time, interleaved with the Arch kernel, on one host. INFORMATIONAL and
+# manual only: it never gates a change and publishes nothing. It shows which setting moves the number; it makes no
+# claim that Xlin is faster or slower.
+name: Page-fault investigation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  pagefault:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Find the latest green Kernel build on main
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/kernel-build.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          [ -n "$id" ] || { echo "no successful Kernel build on main" >&2; exit 1; }
+          echo "id=$id" >>"$GITHUB_OUTPUT"
+          echo "Using Kernel build run $id"
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential qemu-system-x86 ovmf busybox-static zstd cpio
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          {
+            echo "### Page-fault investigation: host (Kernel build run ${{ steps.run.outputs.id }})"; echo '```'; grep -m1 'model name' /proc/cpuinfo; nproc; ls -l /dev/kvm || echo "no /dev/kvm: TCG, numbers are meaningless for comparison"; echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Get the Arch linux-lts kernel image (only the vmlinuz is extracted; nothing is committed)
+        run: |
+          set -eu
+          mkdir -p archk
+          docker run --rm -v "$PWD/archk:/out" archlinux:latest sh -c '
+            pacman -Syu --noconfirm --noprogressbar >/dev/null &&
+            pacman -S --noconfirm --noprogressbar --needed linux-lts >/dev/null &&
+            rel=$(ls /usr/lib/modules | grep -- -lts | head -n1) &&
+            cp /usr/lib/modules/$rel/vmlinuz /out/vmlinuz && echo "$rel" >/out/release &&
+            cp /usr/lib/modules/$rel/build/.config /out/config 2>/dev/null || true &&
+            pacman -Q linux-lts >/out/package'
+          cat archk/release archk/package
+      - uses: actions/download-artifact@v4
+        with:
+          name: xlin-kernel-build
+          path: artifact
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Compare the memory-related configuration of the two kernels
+        run: |
+          set -u
+          {
+            echo "### Memory-related options (Xlin final config vs Arch linux-lts)"
+            echo '| option | Xlin | Arch |'; echo '|---|---|---|'
+            for o in TRANSPARENT_HUGEPAGE TRANSPARENT_HUGEPAGE_ALWAYS TRANSPARENT_HUGEPAGE_MADVISE TRANSPARENT_HUGEPAGE_NEVER INIT_ON_ALLOC_DEFAULT_ON INIT_ON_FREE_DEFAULT_ON SHUFFLE_PAGE_ALLOCATOR SLAB_FREELIST_HARDENED SLAB_FREELIST_RANDOM RANDOM_KMALLOC_CACHES MEMCG PAGE_TABLE_ISOLATION MITIGATION_PAGE_TABLE_ISOLATION CPU_MITIGATIONS PAGE_POISONING DEBUG_VM KFENCE ZSWAP COMPACTION NUMA_BALANCING; do
+              x=$(grep -E "^(# )?CONFIG_$o[= ]" artifact/report/config-final 2>/dev/null | head -n1 | sed 's/^# //; s/ is not set/=n/; s/^CONFIG_[A-Z_0-9]*=//')
+              a=$(grep -E "^(# )?CONFIG_$o[= ]" archk/config 2>/dev/null | head -n1 | sed 's/^# //; s/ is not set/=n/; s/^CONFIG_[A-Z_0-9]*=//')
+              echo "| $o | ${x:-absent} | ${a:-absent} |"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build a second Xlin kernel with transparent hugepages (experiment only, never shipped)
+        run: |
+          set -eu
+          sudo apt-get install -y --no-install-recommends flex bison bc libelf-dev libssl-dev kmod file
+          ./scripts/xlin-fetch
+          ./scripts/xlin-verify --strict
+          root=$PWD; src=$root/upstream/src/linux; b=$root/build/thp
+          mkdir -p "$b"
+          printf 'CONFIG_TRANSPARENT_HUGEPAGE=y\nCONFIG_TRANSPARENT_HUGEPAGE_ALWAYS=y\n' >"$b/thp.fragment"
+          make -s -C "$src" O="$b" x86_64_defconfig
+          (cd "$src" && KCONFIG_CONFIG="$b/.config" scripts/kconfig/merge_config.sh -m -O "$b" "$b/.config" \
+            "$root/config/x86_64/xlin_defconfig" "$b/thp.fragment") >"$b/merge.log" 2>&1 || { cat "$b/merge.log"; exit 1; }
+          make -s -C "$src" O="$b" olddefconfig
+          grep -E '^CONFIG_TRANSPARENT_HUGEPAGE(_ALWAYS)?=' "$b/.config"
+          grep -q '^CONFIG_TRANSPARENT_HUGEPAGE_ALWAYS=y$' "$b/.config"
+          make -C "$src" O="$b" -j"$(nproc)" KBUILD_BUILD_USER=xlin KBUILD_BUILD_HOST=xlin-thp bzImage 2>&1 | tail -n 5
+          ls -l "$b/arch/x86/boot/bzImage"
+          ./scripts/xlin-verify --strict >/dev/null
+      - name: Build the benchmark and initramfs
+        run: |
+          set -eu
+          mkdir -p build/perf/payload
+          gcc -O2 -Wall -Wextra -static -o build/perf/payload/xlin-bench tests/perf/xlin-bench.c
+          tests/kselftest/mk-initramfs.sh build/perf/initramfs.cpio.zst tests/perf/init build/perf/payload
+      - name: Run (each variant interleaved, 3 rounds; identical VM and host)
+        run: |
+          set -o pipefail
+          mkdir -p build/perf/logs
+          base="loglevel=4 mitigations=auto"
+          run() { # NAME KERNEL EXTRA-CMDLINE
+            timeout 300 ./scripts/xlin-run --kernel "$2" --initramfs build/perf/initramfs.cpio.zst --no-enforce-modules \
+              --smp 2 --memory 1024 --append "$base $3" 2>&1 | tee "build/perf/logs/$1-$round.log" || true
+          }
+          for round in 1 2 3; do
+            run baseline artifact/report/bzImage ""
+            run init_on_alloc_off artifact/report/bzImage "init_on_alloc=0"
+            run shuffle_off artifact/report/bzImage "page_alloc.shuffle=0"
+            run mitigations_off artifact/report/bzImage "mitigations=off"
+            run thp_always artifact/report/bzImage "transparent_hugepage=always"
+            run thp_never artifact/report/bzImage "transparent_hugepage=never"
+            run thp_built_always build/thp/arch/x86/boot/bzImage ""
+            run thp_built_madvise build/thp/arch/x86/boot/bzImage "transparent_hugepage=madvise"
+            run thp_built_never build/thp/arch/x86/boot/bzImage "transparent_hugepage=never"
+            run arch archk/vmlinuz ""
+          done
+      - name: Medians
+        if: always()
+        run: python3 tests/perf/summarize-variants.py build/perf/logs baseline | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xlin-perf-pagefault
+          path: build/perf/logs/
+          retention-days: 30
