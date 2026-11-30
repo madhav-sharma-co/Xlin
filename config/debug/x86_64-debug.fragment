@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Axion Co.
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Extra options for the NON-SHIPPING sanitiser build (.github/workflows/debug-build.yml), merged on top of
+# upstream's x86_64_defconfig and config/x86_64/xlin_defconfig. Never used for a release package.
+# Purpose: find memory errors, undefined behaviour and locking mistakes that the normal build cannot show.
+CONFIG_KASAN=y
+CONFIG_KASAN_GENERIC=y
+CONFIG_KASAN_OUTLINE=y
+CONFIG_KASAN_VMALLOC=y
+CONFIG_UBSAN=y
+CONFIG_UBSAN_BOUNDS=y
+CONFIG_PROVE_LOCKING=y
+CONFIG_DEBUG_ATOMIC_SLEEP=y
+CONFIG_DEBUG_LIST=y
+CONFIG_DEBUG_VM=y
+CONFIG_BUG_ON_DATA_CORRUPTION=y
