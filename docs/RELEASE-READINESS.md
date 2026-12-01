@@ -9,6 +9,17 @@ SPDX-License-Identifier: CC-BY-4.0
 
 Updated 2026-11-28 against the pinned Linux 6.18.64 (`fd7cfd39c88596fec816639ad83cbf3e9d316372`). PR #5, #6, #7 (hardening of the new tests) and #8 are merged; the release-engineering work (reproducible build, package, `xlin-run`, kselftest, performance baseline) is PR #9. Every number below comes from a CI run named in the text; QEMU on shared GitHub runners cannot show physical-hardware behaviour.
 
+
+## Status after the v1.0.0 tag (2026-11-30)
+This report describes the v1.0.0 commit. Changes made since then, each with its own CI evidence in its pull request:
+* The v1.0.0 GitHub release now carries its package (`xlin-6.18.64-xlin.tar.zst` and its `.sha256`; unsigned, see `docs/RELEASE-SIGNING.md`). The release workflow waits for the Kernel build and finds the package inside the artifact.
+* BTF (`DEBUG_INFO_BTF`) is enabled for BPF tooling: bzImage 12,174,336 -> 13,784,064 bytes, modules 9,729,036 -> 10,928,713 bytes; reproducible build still passes.
+* A non-shipping sanitiser build (KASAN, UBSAN, lockdep) boots in QEMU without a report (`debug-build.yml`).
+* kselftest: exec, ptrace and signal now build (pinned headers installed); 3 of the 19 new programs fail and are recorded as open.
+* The page-fault gap is transparent hugepages, not a defect (`docs/PAGE-FAULT-INVESTIGATION.md`).
+* `xlin-verify` retries the official-repository cross-check; `docs/SECURITY-UPDATES.md`, `docs/RELEASE-SIGNING.md` and `docs/HARDWARE-SCOPE.md` describe procedures that are proposed or waiting for the maintainer.
+Still not done: physical-hardware test, Wi-Fi/Bluetooth/sound/laptop drivers, a release signing key, an operated security-update process, fuzzing and KCSAN.
+
 ## 1. Test classification
 
 ### 1.1 Actually passed (real boots of the built kernel, QEMU + OVMF, KVM unless stated)
@@ -75,7 +86,7 @@ CI run `45813368893` (head `f6a347d`, merged as `02cd705`): all six jobs passed 
 ## 3. Missing capabilities and known limitations
 
 * **No Xlin-specific kernel patches**: Xlin is a configuration over upstream. There is no release identity beyond `-xlin` (the planned `-xlin0.1` form is not implemented).
-* Not configured: Wi-Fi, Bluetooth, sound, laptop extras (touchpad, backlight, suspend), BTF/BPF tooling.
+* Not configured: Wi-Fi, Bluetooth, sound, laptop extras (touchpad, backlight, suspend). (BTF was added after v1.0.0, see below.)
 * Packages are unsigned: no production release key exists. The maintainer creates and stores it later; CI never holds one. No update channel.
 * Pin is a single point-in-time release; no documented process for taking upstream stable security updates.
 * Two open runtime findings, both still reported on every affected boot and neither allowlisted:
