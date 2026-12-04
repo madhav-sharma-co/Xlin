@@ -93,6 +93,8 @@ BT_RFCOMM           m   # xlin: Latitude 7390
 BT_HIDP             m   # xlin: Latitude 7390
 BT_HCIBTUSB         m   # xlin: Latitude 7390
 BT_HCIUART          m   # xlin: Latitude 7390
+SERIAL_DEV_BUS      y   # xlin: Latitude 7390
+BT_HCIUART_SERDEV   y   # xlin: Latitude 7390
 BT_HCIUART_QCA      y   # xlin: Latitude 7390
 
 # Firmware files are compressed (Arch ships .zst); iwlwifi, i915, ath10k and Bluetooth need them
@@ -114,8 +116,11 @@ HID_MULTITOUCH      m   # xlin: Latitude 7390
 I2C_HID_ACPI        m   # xlin: Latitude 7390
 MFD_INTEL_LPSS_PCI  m   # xlin: Latitude 7390
 MFD_INTEL_LPSS_ACPI m   # xlin: Latitude 7390
+PINCTRL             y   # xlin: Latitude 7390
 PINCTRL_CANNONLAKE  m   # xlin: Latitude 7390
 INTEL_IDMA64        m   # xlin: Latitude 7390
+COMMON_CLK          y   # xlin: Latitude 7390
+I2C_DESIGNWARE_CORE m   # xlin: Latitude 7390
 I2C_DESIGNWARE_PLATFORM m   # xlin: Latitude 7390
 I2C_I801            m   # xlin: Latitude 7390
 MOUSE_PS2_ELANTECH  y   # xlin: Latitude 7390
@@ -123,7 +128,8 @@ MOUSE_ELAN_I2C      m   # xlin: Latitude 7390
 
 # Dell platform: hotkeys, rfkill/airplane key, keyboard backlight, free-fall sensor
 X86_PLATFORM_DEVICES y   # xlin: Latitude 7390
-ACPI_WMI            m   # xlin: Latitude 7390
+X86_PLATFORM_DRIVERS_DELL y   # xlin: Latitude 7390
+ACPI_WMI            y   # xlin: Latitude 7390
 DELL_SMBIOS         m   # xlin: Latitude 7390
 DELL_SMBIOS_WMI     y   # xlin: Latitude 7390
 DELL_WMI_DESCRIPTOR m   # xlin: Latitude 7390
@@ -145,6 +151,7 @@ X86_INTEL_PSTATE    y   # xlin: Latitude 7390
 INTEL_IDLE          y   # xlin: Latitude 7390
 X86_PKG_TEMP_THERMAL m   # xlin: Latitude 7390
 INT340X_THERMAL     m   # xlin: Latitude 7390
+POWERCAP           y   # xlin: Latitude 7390
 INTEL_RAPL          m   # xlin: Latitude 7390
 
 # Storage and USB: disks (NVMe and SATA are already built in), USB drives, USB-C, SD card reader
