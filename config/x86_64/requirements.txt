@@ -130,6 +130,7 @@ MOUSE_ELAN_I2C      m   # xlin: Latitude 7390
 X86_PLATFORM_DEVICES y   # xlin: Latitude 7390
 X86_PLATFORM_DRIVERS_DELL y   # xlin: Latitude 7390
 ACPI_WMI            y   # xlin: Latitude 7390
+DELL_RBU           n   # xlin: Latitude 7390 - default m selects FW_LOADER_USER_HELPER (must stay off); BIOS updates use UEFI capsule/fwupd
 DELL_SMBIOS         m   # xlin: Latitude 7390
 DELL_SMBIOS_WMI     y   # xlin: Latitude 7390
 DELL_WMI_DESCRIPTOR m   # xlin: Latitude 7390
