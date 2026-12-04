@@ -23,3 +23,6 @@ tsc: Unable to calibrate against PIT	QEMU software emulation (TCG) timing: the P
 amd_pstate: The CPPC feature is supported but currently disabled by the BIOS	AMD-host notice: the virtual firmware does not enable CPPC for the guest; depends on the CI runner CPU, not on the kernel build
 Please enable it if your BIOS has the CPPC option	second line of the same amd_pstate notice
 tsc: Fast TSC calibration failed	QEMU software emulation (TCG) timing, same family as the PIT calibration notice: calibration can miss its window when the CI host is busy; seen in 1 of 8 TCG boots of one run, never under KVM	tcg
+dell_smbios: Unable to run on non-Dell system	Dell platform driver loaded by the "load every module" test inside a non-Dell QEMU guest; it checks DMI and refuses to bind, which is the correct behaviour on other hardware
+dell_wmi_sysman: Unable to run on non-Dell system	same cause: Dell WMI driver refuses to bind on a non-Dell virtual machine
+dell_wmi_aio: No known WMI GUID found	same cause: Dell All-in-One WMI driver finds no Dell WMI device in the virtual machine
