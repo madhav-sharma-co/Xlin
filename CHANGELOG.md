@@ -10,6 +10,9 @@ All notable changes to Xlin are recorded here. The format follows [Keep a Change
 ## [Unreleased]
 
 ### Added
+- Dell Latitude 7390 hardware support block (Wi-Fi, Bluetooth, audio, input, Dell platform, power, USB-C, SD reader, webcam, iwd crypto) in `xlin_defconfig` and `requirements.txt`, with the Kconfig parent symbols they need. Built in CI; not tested on the real laptop. `DELL_RBU` set off. Three Dell "not a Dell system" log lines allowlisted for the QEMU runtime test.
+
+### Added
 - Non-shipping debug build (`debug-build.yml`, `config/debug/x86_64-debug.fragment`): KASAN, UBSAN and lockdep on top of the Xlin configuration (including BTF), built and booted once in QEMU; a sanitiser report fails that job. Never packaged or released.
 
 ### Changed

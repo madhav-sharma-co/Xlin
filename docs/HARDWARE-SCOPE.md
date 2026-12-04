@@ -3,7 +3,9 @@ SPDX-FileCopyrightText: 2026 Axion Co.
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# First-laptop hardware scope (to be filled in by the maintainer)
+# First-laptop hardware scope
+
+**First laptop: Dell Latitude 7390.** The driver set in `docs/FEATURES.md` ("Dell Latitude 7390 hardware support") was chosen from the model's published specification, not measured. The questionnaire below is still to be filled in from the real machine (the XlinOS live image will include a hardware report tool for that); the exact Wi-Fi, Bluetooth and audio chips may need further drivers or firmware.
 
 `docs/FEATURES.md` lists Wi-Fi, Bluetooth, sound and laptop power management as gaps because each needs real hardware to choose and test. This page records the machine so those gaps can be closed with evidence. It is a questionnaire, not a decision: **nothing here is configured until the answers exist and a change passes CI.**
 

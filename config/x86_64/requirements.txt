@@ -75,5 +75,138 @@ MAGIC_SYSRQ         y   # xlin
 DEBUG_INFO_BTF      y   # xlin
 DEBUG_INFO_BTF_MODULES y # xlin (module BTF, on by default once BTF is on)
 
+# Dell Latitude 7390 (docs/HARDWARE-SCOPE.md)
+# Wi-Fi: Intel Wireless-AC 8265/8275 (iwlwifi, mvm firmware) and Qualcomm/Killer QCA6174 (ath10k); the 7390 shipped with either
+WLAN                y   # xlin: Latitude 7390
+WLAN_VENDOR_INTEL   y   # xlin: Latitude 7390
+IWLWIFI             m   # xlin: Latitude 7390
+IWLMVM              m   # xlin: Latitude 7390
+WLAN_VENDOR_ATH     y   # xlin: Latitude 7390
+ATH10K              m   # xlin: Latitude 7390
+ATH10K_PCI          m   # xlin: Latitude 7390
+
+# Bluetooth: USB (Intel 8265) and UART (Qualcomm QCA)
+BT                  m   # xlin: Latitude 7390
+BT_BREDR            y   # xlin: Latitude 7390
+BT_LE               y   # xlin: Latitude 7390
+BT_RFCOMM           m   # xlin: Latitude 7390
+BT_HIDP             m   # xlin: Latitude 7390
+BT_HCIBTUSB         m   # xlin: Latitude 7390
+BT_HCIUART          m   # xlin: Latitude 7390
+SERIAL_DEV_BUS      y   # xlin: Latitude 7390
+BT_HCIUART_SERDEV   y   # xlin: Latitude 7390
+BT_HCIUART_QCA      y   # xlin: Latitude 7390
+
+# Firmware files are compressed (Arch ships .zst); iwlwifi, i915, ath10k and Bluetooth need them
+FW_LOADER           y   # xlin: Latitude 7390
+FW_LOADER_COMPRESS  y   # xlin: Latitude 7390
+FW_LOADER_COMPRESS_XZ y   # xlin: Latitude 7390
+FW_LOADER_COMPRESS_ZSTD y   # xlin: Latitude 7390
+
+# Audio: Intel HD Audio with Realtek codec (ALC3246 family), HDMI/DisplayPort audio, USB headsets and docks
+SND_HDA_CODEC_REALTEK m   # xlin: Latitude 7390
+SND_HDA_CODEC_HDMI  m   # xlin: Latitude 7390
+SND_USB_AUDIO       m   # xlin: Latitude 7390
+
+# Touchpad, keyboard and touchscreen: I2C-HID on the Intel LPSS controllers of the Cannon Point PCH
+INPUT_EVDEV         y   # xlin: Latitude 7390
+HID_GENERIC         y   # xlin: Latitude 7390
+USB_HID             y   # xlin: Latitude 7390
+HID_MULTITOUCH      m   # xlin: Latitude 7390
+I2C_HID_ACPI        m   # xlin: Latitude 7390
+MFD_INTEL_LPSS_PCI  m   # xlin: Latitude 7390
+MFD_INTEL_LPSS_ACPI m   # xlin: Latitude 7390
+PINCTRL             y   # xlin: Latitude 7390
+PINCTRL_CANNONLAKE  m   # xlin: Latitude 7390
+INTEL_IDMA64        m   # xlin: Latitude 7390
+COMMON_CLK          y   # xlin: Latitude 7390
+I2C_DESIGNWARE_CORE m   # xlin: Latitude 7390
+I2C_DESIGNWARE_PLATFORM m   # xlin: Latitude 7390
+I2C_I801            m   # xlin: Latitude 7390
+MOUSE_PS2_ELANTECH  y   # xlin: Latitude 7390
+MOUSE_ELAN_I2C      m   # xlin: Latitude 7390
+
+# Dell platform: hotkeys, rfkill/airplane key, keyboard backlight, free-fall sensor
+X86_PLATFORM_DEVICES y   # xlin: Latitude 7390
+X86_PLATFORM_DRIVERS_DELL y   # xlin: Latitude 7390
+ACPI_WMI            y   # xlin: Latitude 7390
+DELL_RBU           n   # xlin: Latitude 7390 - default m selects FW_LOADER_USER_HELPER (must stay off); BIOS updates use UEFI capsule/fwupd
+DELL_SMBIOS         m   # xlin: Latitude 7390
+DELL_SMBIOS_WMI     y   # xlin: Latitude 7390
+DELL_WMI_DESCRIPTOR m   # xlin: Latitude 7390
+DELL_WMI            m   # xlin: Latitude 7390
+DELL_LAPTOP         m   # xlin: Latitude 7390
+DELL_WMI_LED        m   # xlin: Latitude 7390
+DELL_SMO8800        m   # xlin: Latitude 7390
+INTEL_HID_EVENT     m   # xlin: Latitude 7390
+INTEL_VBTN          m   # xlin: Latitude 7390
+
+# Battery, power buttons, screen backlight, CPU power and temperature, suspend
+SUSPEND             y   # xlin: Latitude 7390
+ACPI_BATTERY        y   # xlin: Latitude 7390
+ACPI_AC             y   # xlin: Latitude 7390
+ACPI_BUTTON         y   # xlin: Latitude 7390
+ACPI_VIDEO          y   # xlin: Latitude 7390
+BACKLIGHT_CLASS_DEVICE y   # xlin: Latitude 7390
+X86_INTEL_PSTATE    y   # xlin: Latitude 7390
+INTEL_IDLE          y   # xlin: Latitude 7390
+X86_PKG_TEMP_THERMAL m   # xlin: Latitude 7390
+INT340X_THERMAL     m   # xlin: Latitude 7390
+POWERCAP           y   # xlin: Latitude 7390
+INTEL_RAPL          m   # xlin: Latitude 7390
+
+# Storage and USB: disks (NVMe and SATA are already built in), USB drives, USB-C, SD card reader
+BLK_DEV_SD          y   # xlin: Latitude 7390
+USB_XHCI_HCD        y   # xlin: Latitude 7390
+USB_XHCI_PCI        y   # xlin: Latitude 7390
+USB_STORAGE         y   # xlin: Latitude 7390
+USB_UAS             y   # xlin: Latitude 7390
+USB4                m   # xlin: Latitude 7390
+TYPEC               m   # xlin: Latitude 7390
+TYPEC_UCSI          m   # xlin: Latitude 7390
+UCSI_ACPI           m   # xlin: Latitude 7390
+MISC_RTSX_PCI       m   # xlin: Latitude 7390
+MMC                 m   # xlin: Latitude 7390
+MMC_BLOCK           m   # xlin: Latitude 7390
+MMC_SDHCI           m   # xlin: Latitude 7390
+MMC_SDHCI_PCI       m   # xlin: Latitude 7390
+MMC_REALTEK_PCI     m   # xlin: Latitude 7390
+
+# USB Ethernet adapters and docks (the 7390 has no RJ45 port)
+USB_USBNET          m   # xlin: Latitude 7390
+USB_RTL8152         m   # xlin: Latitude 7390
+USB_NET_CDCETHER    m   # xlin: Latitude 7390
+USB_NET_CDC_NCM     m   # xlin: Latitude 7390
+USB_NET_AX88179_178A m   # xlin: Latitude 7390
+
+# Webcam (UVC)
+MEDIA_SUPPORT       m   # xlin: Latitude 7390
+MEDIA_CAMERA_SUPPORT y   # xlin: Latitude 7390
+MEDIA_USB_SUPPORT   y   # xlin: Latitude 7390
+USB_VIDEO_CLASS     m   # xlin: Latitude 7390
+
+# Network authentication for iwd (WPA2/WPA3, 802.1X): keys, certificate parsing and the crypto it uses through AF_ALG
+KEYS                y   # xlin: Latitude 7390
+KEY_DH_OPERATIONS   y   # xlin: Latitude 7390
+ASYMMETRIC_KEY_TYPE y   # xlin: Latitude 7390
+ASYMMETRIC_PUBLIC_KEY_SUBTYPE y   # xlin: Latitude 7390
+X509_CERTIFICATE_PARSER y   # xlin: Latitude 7390
+PKCS7_MESSAGE_PARSER y   # xlin: Latitude 7390
+PKCS8_PRIVATE_KEY_PARSER y   # xlin: Latitude 7390
+CRYPTO_RSA          y   # xlin: Latitude 7390
+CRYPTO_AES          y   # xlin: Latitude 7390
+CRYPTO_CBC          y   # xlin: Latitude 7390
+CRYPTO_ECB          y   # xlin: Latitude 7390
+CRYPTO_CMAC         y   # xlin: Latitude 7390
+CRYPTO_HMAC         y   # xlin: Latitude 7390
+CRYPTO_MD4          y   # xlin: Latitude 7390
+CRYPTO_MD5          y   # xlin: Latitude 7390
+CRYPTO_SHA1         y   # xlin: Latitude 7390
+CRYPTO_SHA256       y   # xlin: Latitude 7390
+CRYPTO_SHA512       y   # xlin: Latitude 7390
+CRYPTO_DES          y   # xlin: Latitude 7390
+CRYPTO_USER_API_HASH y   # xlin: Latitude 7390
+CRYPTO_USER_API_SKCIPHER y   # xlin: Latitude 7390
+
 # Must NOT be set: unjustified or experimental
 MODULE_SIG_FORCE    n   # xlin: open decision (see docs/CONFIGURATION.md)

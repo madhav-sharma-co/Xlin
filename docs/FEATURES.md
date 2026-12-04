@@ -25,13 +25,28 @@ An audit of what a modern general-purpose kernel provides, against what Xlin v1.
 | Graphics | simpledrm, virtio-gpu, Bochs, framebuffer console; i915 and amdgpu as modules (not tested) |
 | TPM | TIS and CRB drivers (not tested without hardware) |
 
+## Dell Latitude 7390 hardware support (built, not tested on hardware)
+
+Chosen from the published specification of the Latitude 7390 (8th-gen Intel U-series, Intel Wi-Fi/Bluetooth or Qualcomm Wi-Fi, Realtek HD audio, Elan touchpad, I2C-HID, Dell WMI hotkeys, USB-C/Thunderbolt 3 via UCSI, SD reader). The real chips are not yet known. Compiled in CI only; "built" does not mean "works".
+
+| Area | Drivers |
+|---|---|
+| Wi-Fi | iwlwifi/iwlmvm (Intel), ath10k_pci (Qualcomm); needs `linux-firmware` from XlinOS |
+| Bluetooth | btusb, hci_uart (QCA), RFCOMM, HIDP |
+| Audio | HD-audio Realtek and HDMI codecs, USB audio |
+| Input | evdev, HID multitouch, I2C-HID over ACPI, Intel LPSS I2C/GPIO, PS/2 Elantech, Elan I2C |
+| Dell platform | dell-laptop, dell-wmi, dell-smbios, dell-smo8800, Intel HID/virtual button |
+| Power | suspend, battery, AC, lid/buttons, ACPI video backlight, intel_pstate, intel_idle, package thermal, RAPL |
+| Storage and ports | NVMe, SATA, xHCI, USB4/Type-C/UCSI, Realtek SD card reader, USB Ethernet adapters, UVC webcam |
+| iwd support | keyring, X.509/PKCS7/PKCS8 and the crypto algorithms iwd needs |
+
+`DELL_RBU` is deliberately off: its default pulls in `FW_LOADER_USER_HELPER`, which Xlin keeps off.
+
 ## Gaps (candidates after v1.0.0, each needs its own change and evidence)
 
 | Gap | Why it is not in v1.0.0 |
 |---|---|
-| Wi-Fi, Bluetooth | needs hardware and firmware to test |
-| Sound | needs hardware (a QEMU sound card could be added) |
-| Laptop support: touchpad, backlight, suspend/hibernate, battery | physical hardware only |
+| Dell Latitude 7390 hardware (Wi-Fi, Bluetooth, sound, touchpad, backlight, suspend, battery) | drivers are now built (see below) but **none is tested on the real laptop**; only a physical test can close this gap |
 | Security LSMs beyond Yama/Landlock (AppArmor, SELinux) | XlinOS has not chosen one |
 | `CONFIG_SECURITYFS`, enforced lockdown | decided off for development; revisit with Secure Boot |
 | Secure Boot, measured boot | needs a bootloader decision |
