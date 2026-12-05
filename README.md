@@ -4,48 +4,60 @@ SPDX-License-Identifier: CC-BY-4.0
 -->
 
 <p align="center">
-  <img src="docs/assets/xlin-logo.png" alt="Xlin" width="520">
+  <img src="docs/assets/xlin-logo.png" alt="Xlin" width="460">
 </p>
 
-# Xlin v1.0.0
+<h3 align="center">The Xlin kernel: a verified, reproducible Linux build for XlinOS</h3>
 
-**Xlin is a 64-bit kernel developed by Axion Co. for the Xlin operating system.**
+<p align="center">
+  <b>v1.0.0</b> &middot; Linux 6.18.64 base &middot; <code>6.18.64-xlin</code> &middot; x86_64 UEFI &middot; by <b>Axion Co.</b>
+</p>
 
-Version **1.0.0** targets x86_64 UEFI virtual machines using QEMU and OVMF. It is built from the Linux 6.18.64 source base with Xlin's own configuration, build, packaging and validation workflow.
+---
 
-## Features
+**Xlin is the kernel of XlinOS.** It is built from an exact, verified upstream Linux 6.18.64 source pin with Xlin's own configuration, build, packaging and validation workflow. There are no Xlin-specific kernel source patches: the value of Xlin is a known source, a reviewed configuration, a reproducible build and automated evidence for every claim.
 
-- **UEFI boot:** boots with QEMU and OVMF.
-- **Multicore support:** SMP and CPU hotplug.
-- **Memory management:** virtual memory, protection and tested memory operations.
-- **Storage and filesystems:** NVMe, SATA, virtio, USB storage, ext4, FAT, Btrfs, XFS and other configured filesystems.
-- **Networking:** IPv4/IPv6 and supported virtual network devices.
-- **Security:** module signing, launcher-enforced signature checks, KASLR and kernel hardening options.
-- **Modern kernel facilities:** namespaces, cgroups, seccomp, BPF and zram.
-- **Development tools:** reproducible build workflow, kernel package, minimal initramfs and `xlin-run` QEMU launcher.
+## Highlights
+
+| | |
+|---|---|
+| **Verified source** | Upstream source is pinned by commit and checked before every build; wrong pins are rejected |
+| **Reproducible** | Two independent builds are compared byte for byte in CI |
+| **Evidence-based** | Config checked against real Kconfig; boot, runtime, storage, network, SMP, memory, stress, reboot, panic-recovery and upstream kselftests run on every change |
+| **Hardened** | Signed modules, KASLR, stack protector, FORTIFY, hardened usercopy, Yama, Landlock, lockdown LSM, **AppArmor**, no legacy vsyscall |
+| **Modern** | UEFI EFI stub, zstd, namespaces, cgroups, seccomp, BPF with BTF, zram, KVM guest, transparent hugepages (`madvise`) |
+| **Laptop-ready (first target: Dell Latitude 7390)** | Intel/Qualcomm Wi-Fi, Bluetooth, HD audio, I2C-HID touchpad, Dell platform drivers, USB-C, SD reader, webcam, suspend, battery and backlight drivers built in |
+| **Package** | One signed-ready `tar.zst`: kernel, modules, config, initramfs, `xlin-run` launcher, SBOM, checksums |
 
 ## Quick start
 
-Build and run from source:
-
 ```sh
-git clone https://github.com/madhav-sharma-co/Xlin.git
-cd Xlin
+git clone https://github.com/madhav-sharma-co/Xlin.git && cd Xlin
+./scripts/xlin-fetch && ./scripts/xlin-verify --strict      # fetch and verify the pinned 6.18.64 source
+./scripts/xlin-build --out "$PWD/build/xlin-x86_64" --signing-key "$PWD/dev-key.pem"
 ```
 
-Follow [Build and run](docs/XLINOS-DEVELOPMENT.md) for dependencies, source verification, building, packaging and launching the kernel.
+Dependencies, packaging and the QEMU launcher: [Build and run](docs/XLINOS-DEVELOPMENT.md). A ready package is also attached to each [GitHub release](https://github.com/madhav-sharma-co/Xlin/releases).
 
 ## Status
 
-Xlin v1.0.0 is validated for development in **QEMU + OVMF** and is suitable as the starting kernel foundation for XlinOS development.
+| Area | State |
+|---|---|
+| QEMU + OVMF (x86_64 UEFI) | Validated in CI |
+| Dell Latitude 7390 drivers | Built and boot-tested in CI; **real-laptop test in progress** |
+| Other physical hardware | Not validated |
+| Release signing, Secure Boot, update channel | Not yet (maintainer decisions pending) |
 
-- Physical hardware has not yet been validated.
-- Wi-Fi, Bluetooth, audio and laptop power-management support are not configured.
-- Production signing and security-update procedures remain future work.
-- Two known kernel findings are documented in [Release notes](docs/RELEASE-NOTES.md).
+Xlin v1.0.0 is a development kernel: it is **not declared production-ready**. Known findings and limits: [Release notes](docs/RELEASE-NOTES.md). What is and is not covered: [Feature coverage](docs/FEATURES.md).
 
-See [feature coverage](docs/FEATURES.md) for supported areas and limitations, and the [physical test plan](docs/PHYSICAL-TEST-PLAN.md) for hardware validation.
+## Documentation
+
+See the [documentation index](docs/README.md): build, configuration, architecture, validation, security process, hardware scope.
+
+## Related
+
+- **[XlinOS](https://github.com/madhav-sharma-co/XlinOS)**: the operating system built on this kernel.
 
 ## License
 
-Xlin includes upstream Linux kernel source and retains its original licensing and notices. See [licensing information](docs/LICENSING.md).
+Xlin includes upstream Linux kernel source and keeps its original licensing and notices ([licensing](docs/LICENSING.md)). Xlin documentation is CC-BY-4.0; original tools are licensed file by file as marked. "Xlin" and the Xlin logo are identifiers of Axion Co. ([branding](docs/BRAND.md)).
