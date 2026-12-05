@@ -42,18 +42,24 @@ Chosen from the published specification of the Latitude 7390 (8th-gen Intel U-se
 
 `DELL_RBU` is deliberately off: its default pulls in `FW_LOADER_USER_HELPER`, which Xlin keeps off.
 
+## Maintainer decisions applied (2026-12-05)
+
+| Decision | Setting |
+|---|---|
+| Transparent hugepages | built, default `madvise` (`TRANSPARENT_HUGEPAGE_MADVISE`): applications that ask get hugepages. `transparent_hugepage=always` on the command line restores the Arch behaviour and the faster page-fault benchmark (`docs/PAGE-FAULT-INVESTIGATION.md`) |
+| Security module | AppArmor is built in and enabled at boot (`CONFIG_LSM="landlock,lockdown,yama,apparmor,bpf"`); the XlinOS userspace must supply profiles. SELinux is not built |
+| Secure Boot | not yet: tests run with Secure Boot off; to be decided after the laptop test |
+
 ## Gaps (candidates after v1.0.0, each needs its own change and evidence)
 
 | Gap | Why it is not in v1.0.0 |
 |---|---|
 | Dell Latitude 7390 hardware (Wi-Fi, Bluetooth, sound, touchpad, backlight, suspend, battery) | drivers are now built (see below) but **none is tested on the real laptop**; only a physical test can close this gap |
-| Security LSMs beyond Yama/Landlock (AppArmor, SELinux) | XlinOS has not chosen one |
 | `CONFIG_SECURITYFS`, enforced lockdown | decided off for development; revisit with Secure Boot |
 | Secure Boot, measured boot | needs a bootloader decision |
 | `MODULE_SIG_FORCE` in the config | enforcement is applied by the launcher instead; a release decision |
 | Fuzzing (syzkaller) and KCSAN | not done. KASAN, UBSAN and lockdep now have a separate, non-shipping debug build (`.github/workflows/debug-build.yml`, `config/debug/`), boot-tested once in QEMU |
 | kselftest `mm` target and 3 open results | `mm` is not gated (needs a kernel build tree and the run_vmtests.sh environment). exec, ptrace and signal now build; `exec/execveat`, `exec/non-regular` and `ptrace/vmaccess` fail and are recorded as open in `tests/kselftest/expected.txt` |
-| Transparent hugepages | not built. This is the whole page-fault gap to Arch `linux-lts` (`docs/PAGE-FAULT-INVESTIGATION.md`); enabling it is a maintainer decision |
 | Security-update process for the pin | none yet |
 | aarch64, other architectures | out of scope |
 

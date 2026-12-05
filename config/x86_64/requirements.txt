@@ -57,6 +57,9 @@ SECURITY            y   # xlin
 SECURITY_YAMA       y   # xlin
 SECURITY_LANDLOCK   y   # xlin
 SECURITY_LOCKDOWN_LSM y # xlin
+SECURITY_APPARMOR   y   # xlin: maintainer decision 2026-12-05
+TRANSPARENT_HUGEPAGE y  # xlin: maintainer decision 2026-12-05
+TRANSPARENT_HUGEPAGE_MADVISE y # xlin: THP only for madvise() callers
 CPU_MITIGATIONS     y   # xlin: CPU vulnerability mitigations
 RANDOMIZE_BASE      y   # xlin: KASLR
 STACKPROTECTOR_STRONG y # xlin

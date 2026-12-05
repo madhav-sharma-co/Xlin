@@ -150,6 +150,10 @@ CONFIG_PSI=y
 # CONFIG_UEVENT_HELPER is not set
 # CONFIG_FW_LOADER_USER_HELPER is not set
 
+# ---- Memory: transparent hugepages, madvise by default (maintainer decision 2026-12-05; docs/PAGE-FAULT-INVESTIGATION.md)
+CONFIG_TRANSPARENT_HUGEPAGE=y
+CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
+
 # ---- Dell Latitude 7390 hardware and live-boot support ------------------------------
 # Chosen from the model's published hardware (Intel 8th generation, Cannon Point PCH); NOT yet measured on the
 # machine. docs/HARDWARE-SCOPE.md and the XlinOS hardware report show what the laptop really contains.
@@ -289,6 +293,10 @@ CONFIG_SECURITY=y
 CONFIG_SECURITY_YAMA=y
 CONFIG_SECURITY_LANDLOCK=y
 CONFIG_SECURITY_LOCKDOWN_LSM=y
+# Maintainer decision 2026-12-05: AppArmor is the XlinOS mandatory-access-control module (userspace profiles come from XlinOS).
+CONFIG_SECURITY_APPARMOR=y
+CONFIG_SECURITY_APPARMOR_HASH=y
+CONFIG_LSM="landlock,lockdown,yama,apparmor,bpf"
 CONFIG_SECURITY_DMESG_RESTRICT=y
 CONFIG_CPU_MITIGATIONS=y
 CONFIG_RANDOMIZE_BASE=y
