@@ -10,6 +10,9 @@ All notable changes to Xlin are recorded here. The format follows [Keep a Change
 ## [Unreleased]
 
 ### Changed
+- Repository cleanup: new README and documentation index (`docs/README.md`), `docs/BRAND.md`; removed the finished investigation documents (XTILE-CPUID, page-fault) and the v1.0.0 checklist from the tree (kept in git history).
+
+### Changed
 - Maintainer decisions: transparent hugepages built with default `madvise`; AppArmor built in and enabled (`CONFIG_LSM=landlock,lockdown,yama,apparmor,bpf`). Runtime probes added for both. Secure Boot deferred until after the laptop test.
 
 ### Added

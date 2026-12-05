@@ -16,7 +16,7 @@ This report describes the v1.0.0 commit. Changes made since then, each with its 
 * BTF (`DEBUG_INFO_BTF`) is enabled for BPF tooling: bzImage 12,174,336 -> 13,784,064 bytes, modules 9,729,036 -> 10,928,713 bytes; reproducible build still passes.
 * A non-shipping sanitiser build (KASAN, UBSAN, lockdep) boots in QEMU without a report (`debug-build.yml`).
 * kselftest: exec, ptrace and signal now build (pinned headers installed); 3 of the 19 new programs fail and are recorded as open.
-* The page-fault gap is transparent hugepages, not a defect (`docs/PAGE-FAULT-INVESTIGATION.md`).
+* The page-fault gap is transparent hugepages, not a defect (measured with the page-fault benchmark: about 450 ns per page with THP `always`, about 1080 ns without THP; Xlin now builds THP with default `madvise`).
 * `xlin-verify` retries the official-repository cross-check; `docs/SECURITY-UPDATES.md`, `docs/RELEASE-SIGNING.md` and `docs/HARDWARE-SCOPE.md` describe procedures that are proposed or waiting for the maintainer.
 Still not done: physical-hardware test, Wi-Fi/Bluetooth/sound/laptop drivers, a release signing key, an operated security-update process, fuzzing and KCSAN.
 

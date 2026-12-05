@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Xlin Kernel v1.0.0 release notes
 
-**Scope: Xlin v1.0.0 is a kernel for development in QEMU + OVMF virtual machines (the foundation for XlinOS). It has not been run on physical hardware and is not declared production-ready.** Physical-hardware validation is the remaining external limitation (docs/PHYSICAL-TEST-PLAN.md).
+**Scope: Xlin v1.0.0 is a kernel for XlinOS, validated in QEMU + OVMF virtual machines. It includes drivers for the Dell Latitude 7390 (built and boot-tested in CI, not yet tested on the real laptop). It is not declared production-ready.** Physical-hardware validation is the remaining external limitation (docs/PHYSICAL-TEST-PLAN.md).
 
 ## What it is
 Xlin is built on the upstream 6.18.64 kernel base (pinned commit `fd7cfd39c88596fec816639ad83cbf3e9d316372`, unmodified) built with the approved Xlin x86_64 UEFI configuration (`config/x86_64/xlin_defconfig`). Kernel release string: `6.18.64-xlin`. There are no Xlin-specific kernel source patches.
@@ -18,13 +18,13 @@ Source pin; configuration against real Kconfig; build; UEFI boot; runtime matrix
 
 ## Security decisions for this release
 * Module signing is on and `xlin-run` enforces it (`module.sig_enforce=1`, tested). The kernel configuration does not force it (`MODULE_SIG_FORCE=n`).
-* Lockdown LSM present, mode `none` (documented development configuration for QEMU).
-* `CONFIG_SECURITYFS` not set (nothing in the implementation requires it); two probes report UNSUPPORTED.
+* Lockdown LSM present, mode `none` (documented development configuration).
+* AppArmor built in and enabled (`CONFIG_LSM=landlock,lockdown,yama,apparmor,bpf`); transparent hugepages default to `madvise`.
 * No production signing key is generated, stored or published by this repository.
 
 ## Known findings (reported on every affected boot; not allowlisted)
 * **W-X-CPA-ITS: EXPLAINED-UPSTREAM.** `CPA detected W^X violation` during early ITS-mitigation setup, seen on Xeon 6975P-C hosts. The behaviour is in upstream Linux's ITS code (analysis in docs/RUNTIME-VALIDATION.md); no Xlin change affects it. No report has been sent upstream.
-* **XTILE-CPUID: EXPLAINED-OPEN.** `XFEATURE_XTILE_DATA: calculated size is 0 bytes, cpu state 8192 bytes` when a guest advertises AMX-TILE with a maximum CPUID leaf below 0x1d. The mechanism was reproduced under QEMU; AMX still works; responsibility (hypervisor, QEMU or the kernel's missing max-leaf validation) is not assigned, and the original Xeon 8573C case has not been reproduced naturally (sampler run 45802200725: 60 runners, none matching). Details: docs/XTILE-CPUID-INVESTIGATION.md.
+* **XTILE-CPUID: EXPLAINED-OPEN.** `XFEATURE_XTILE_DATA: calculated size is 0 bytes, cpu state 8192 bytes` when a guest advertises AMX-TILE with a maximum CPUID leaf below 0x1d. The mechanism was reproduced under QEMU; AMX still works; responsibility (hypervisor, QEMU or the kernel's missing max-leaf validation) is not assigned, and the original Xeon 8573C case has not been reproduced naturally (sampler run 45802200725: 60 runners, none matching). Details: docs/RUNTIME-VALIDATION.md.
 
 ## Known limitations
-No physical-hardware test; Wi-Fi, Bluetooth, sound, laptop power management and BPF/BTF tooling not configured; no key management or update channel yet; performance numbers are informational only and make no claim against any other kernel; the CI runners are shared and noisy.
+No physical-hardware test (the Latitude 7390 drivers are built, not hardware-verified); Secure Boot not supported yet; no key management or update channel yet; performance numbers are informational only and make no claim against any other kernel; the CI runners are shared and noisy.

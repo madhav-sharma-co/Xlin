@@ -46,7 +46,7 @@ Chosen from the published specification of the Latitude 7390 (8th-gen Intel U-se
 
 | Decision | Setting |
 |---|---|
-| Transparent hugepages | built, default `madvise` (`TRANSPARENT_HUGEPAGE_MADVISE`): applications that ask get hugepages. `transparent_hugepage=always` on the command line restores the Arch behaviour and the faster page-fault benchmark (`docs/PAGE-FAULT-INVESTIGATION.md`) |
+| Transparent hugepages | built, default `madvise` (`TRANSPARENT_HUGEPAGE_MADVISE`): applications that ask get hugepages. `transparent_hugepage=always` on the command line restores the Arch behaviour and the faster page-fault benchmark (measured in CI: about 450 ns with `always` versus about 1080 ns without THP per 4 KiB page, 2.4x) |
 | Security module | AppArmor is built in and enabled at boot (`CONFIG_LSM="landlock,lockdown,yama,apparmor,bpf"`); the XlinOS userspace must supply profiles. SELinux is not built |
 | Secure Boot | not yet: tests run with Secure Boot off; to be decided after the laptop test |
 

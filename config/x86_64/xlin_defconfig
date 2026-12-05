@@ -150,7 +150,7 @@ CONFIG_PSI=y
 # CONFIG_UEVENT_HELPER is not set
 # CONFIG_FW_LOADER_USER_HELPER is not set
 
-# ---- Memory: transparent hugepages, madvise by default (maintainer decision 2026-12-05; docs/PAGE-FAULT-INVESTIGATION.md)
+# ---- Memory: transparent hugepages, madvise by default (maintainer decision 2026-12-05)
 CONFIG_TRANSPARENT_HUGEPAGE=y
 CONFIG_TRANSPARENT_HUGEPAGE_MADVISE=y
 
